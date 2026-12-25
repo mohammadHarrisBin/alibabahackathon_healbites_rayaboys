@@ -122,6 +122,7 @@ export default function UploadImage({ imageUrl, setImageUrl, hasAnalysis = false
             <Image 
               src={imageUrl || "/placeholder.svg"} 
               fill
+              unoptimized
               alt="Uploaded food" 
               className="object-cover cursor-pointer"
               onClick={toggleExpand}
