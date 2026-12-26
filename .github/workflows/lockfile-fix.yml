@@ -1,0 +1,31 @@
+name: Regenerate lockfile
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Regenerate lockfile and audit
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm audit --omit=dev
+      - name: Install and build
+        run: |
+          npm install --ignore-scripts
+          npx next build
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/lockfile-fix.yml
+          git add package-lock.json
+          git commit -m "fix: update vulnerable dependencies (axios, vm2, next, sharp and others)"
+          git push origin HEAD:main
